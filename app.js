@@ -8,7 +8,6 @@ const CLICKSAUDE_CONFIG = {
 
 let currentFilter = "all";
 
-// Animação de Abertura + ScrollTrigger
 window.addEventListener("DOMContentLoaded", () => {
   const loader = document.getElementById("intro-loader");
   const bar = document.getElementById("loader-bar");
@@ -57,7 +56,6 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-// Máscaras automáticas para celular e CPF
 const phoneInput = document.getElementById("patient-whatsapp");
 if (phoneInput) {
   phoneInput.addEventListener("input", (e) => {
@@ -156,7 +154,6 @@ function formatWhatsAppNumber(raw) {
   return digits.startsWith("55") ? digits : "55" + digits;
 }
 
-// Envio do Formulário
 const triageForm = document.getElementById("triage-form");
 const triageSuccess = document.getElementById("triage-success");
 
@@ -194,7 +191,6 @@ function resetTriageForm() {
   triageForm.classList.remove("hidden");
 }
 
-// Admin Login & Dashboard
 function openAdminGate() {
   document.getElementById("admin-login-error").classList.add("hidden");
   document.getElementById("admin-password").value = "";
@@ -369,4 +365,5 @@ function seedDemoLeads() {
   });
   saveSubmissions(list);
   renderAdminDashboard();
+}
 }
