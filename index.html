@@ -1,72 +1,699 @@
-<!doctype html>
-<html lang="pt-BR">
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#087f5b"><meta name="description" content="ClickSaúde — atendimento médico online com praticidade, acolhimento e orientação profissional.">
-  <title>ClickSaúde | Cuidado que acompanha sua rotina</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClickSaúde — Teleconsulta Médica & Triagem Digital</title>
+  <meta name="description" content="Atendimento médico online com o Dr. Henrique Alencar. Faça sua pré-avaliação clínica, realize sua teleconsulta e receba orientações e documentação médica digital com QR Code.">
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'brand-green': '#087F5B',
+            'brand-green-dark': '#005A3F',
+            'brand-green-light': '#10A879',
+            'brand-bg': '#F7FAF8',
+            'brand-blue': '#286A91',
+            'brand-text': '#24332F',
+            'surface-low': '#F1F7F4',
+            'primary-container': '#E3F5EE',
+            'tertiary-container': '#E5F2FF',
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            body: ['"Instrument Sans"', 'sans-serif'],
+            mono: ['"Spline Sans Mono"', 'monospace'],
+          },
+          boxShadow: {
+            'soft': '0 14px 35px -12px rgba(15, 30, 27, 0.10)',
+            'card': '0 6px 22px -4px rgba(15, 30, 27, 0.06)',
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400..600,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body>
-  <div class="announcement"><span class="pulse"></span> Atendimento online com orientação profissional <span class="announcement-right">Cuidado acessível, onde você estiver</span></div>
-  <header class="site-header" id="top">
-    <a class="brand" href="#top" aria-label="ClickSaúde início"><span class="brand-mark">✚</span><span>Click<span>Saúde</span></span></a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false"><i></i><i></i><i></i></button>
-    <nav class="main-nav" id="mainNav"><a href="#como-funciona">Como funciona</a><a href="#beneficios">Benefícios</a><a href="#seguranca">Segurança</a><a href="#duvidas">Dúvidas</a></nav>
-    <a class="button button-small header-cta" href="#solicitar">Solicitar atendimento <span>↗</span></a>
+<body class="bg-brand-bg text-brand-text font-body antialiased selection:bg-primary-container selection:text-brand-green">
+
+  <!-- PRELOADER / ABERTURA CINEMATOGRÁFICA -->
+  <div id="intro-loader" class="fixed inset-0 z-50 bg-[#06291F] flex flex-col items-center justify-center text-white px-6 transition-opacity duration-500">
+    <div class="relative flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-brand-green to-brand-green-light shadow-2xl mb-6 animate-pulse">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+        <path d="M12 4V20M4 12H20" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h2 class="font-display font-extrabold text-2xl tracking-tight">Click<span class="text-emerald-400">Saúde</span></h2>
+    <p class="text-xs text-emerald-200/80 uppercase tracking-widest mt-1">Conectando ao Plantão Médico</p>
+    <div class="w-48 h-1.5 bg-white/15 rounded-full overflow-hidden mt-6">
+      <div id="loader-bar" class="h-full bg-emerald-400 rounded-full w-0 transition-all duration-700"></div>
+    </div>
+  </div>
+
+  <!-- FAIXA DE PLANTÃO ATIVO -->
+  <div class="bg-[#06291F] text-white text-xs py-2 px-4 border-b border-white/10">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span class="font-semibold">Plantão Online Ativo Agora</span>
+        <span class="hidden sm:inline text-emerald-200/80">• Dr. Henrique Alencar (Clínico Geral) disponível para teleconsulta</span>
+      </div>
+      <div class="flex items-center gap-3 font-mono text-[11px] text-emerald-300">
+        <span>Espera média: ~10 min</span>
+        <span class="hidden md:inline">|</span>
+        <span class="hidden md:inline">Receitas e Atestados com QR Code</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER FIXO -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3.5 flex items-center justify-between">
+      <a href="#inicio" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-green to-brand-green-light flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-display font-extrabold text-xl tracking-tight text-brand-text leading-none">Click<span class="text-brand-green">Saúde</span></span>
+          <span class="text-[10px] font-bold text-slate-500 tracking-wider uppercase mt-0.5">Telemedicina & Documentação</span>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-600">
+        <a href="#medico" class="hover:text-brand-green transition-colors">Corpo Clínico</a>
+        <a href="#atestado-digital" class="hover:text-brand-green transition-colors">Atestado Digital</a>
+        <a href="#como-funciona" class="hover:text-brand-green transition-colors">Como funciona</a>
+        <a href="#triagem" class="hover:text-brand-green transition-colors">Pré-Avaliação</a>
+        <a href="#duvidas" class="hover:text-brand-green transition-colors">Dúvidas</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="openAdminGate()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+          <span class="material-symbols-outlined text-base">admin_panel_settings</span>
+          <span>Admin</span>
+        </button>
+        <a href="#triagem" class="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-brand-green text-white text-xs sm:text-sm font-bold shadow-sm hover:bg-brand-green-dark transition-all">
+          <span>Iniciar Consulta</span>
+          <span class="material-symbols-outlined text-base">arrow_forward</span>
+        </a>
+      </div>
+    </div>
   </header>
+
   <main>
-    <section class="hero section-wrap">
-      <div class="hero-copy reveal">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> TELEMEDICINA COM ACOLHIMENTO</div>
-        <h1>Seu cuidado não precisa <em>esperar a rotina</em> desacelerar.</h1>
-        <p class="hero-lead">Converse com nossa equipe e conheça uma forma prática de ter orientação médica, com atenção individual e sem sair de onde você está.</p>
-        <div class="hero-actions"><a class="button" href="#solicitar">Quero conhecer o atendimento <span>↗</span></a><a class="text-link" href="#como-funciona">Entenda como funciona <span>↓</span></a></div>
-        <div class="hero-proof"><div class="proof-icon">✓</div><p><strong>Informação clara em cada etapa</strong><br><span>Você sabe como funciona antes de decidir.</span></p></div>
+    <!-- HERO SECTION DENSA COM MÉDICO REPRESENTANTE -->
+    <section id="inicio" class="pt-8 pb-14 lg:pt-12 lg:pb-16 bg-gradient-to-b from-white via-brand-bg to-brand-bg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        
+        <!-- Coluna Esquerda -->
+        <div class="lg:col-span-6 space-y-5 hero-animate">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-container text-brand-green text-xs font-bold">
+            <span class="material-symbols-outlined text-base">verified</span>
+            <span>Teleconsulta Rápida • Sem Filas de Hospital</span>
+          </div>
+
+          <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-brand-text leading-[1.12] tracking-tight">
+            Consulta médica online ágil com <span class="text-brand-green">emissão imediata</span> de atestado digital.
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 leading-relaxed">
+            Não está se sentindo bem para trabalhar ou estudar hoje? Faça sua pré-avaliação em 1 minuto, passe pela consulta por vídeo com nosso médico e receba seu atestado ou receita válida direto no WhatsApp.
+          </p>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-1">
+            <a href="#triagem" class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full bg-brand-green text-white font-bold text-base shadow-soft hover:bg-brand-green-dark transition-all">
+              <span class="material-symbols-outlined text-xl">assignment_turned_in</span>
+              <span>Solicitar Avaliação Agora</span>
+            </a>
+            <a href="#atestado-digital" class="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-white text-brand-text border border-slate-200 font-bold text-sm hover:bg-surface-low transition-all">
+              <span class="material-symbols-outlined text-brand-blue text-lg">qr_code_2</span>
+              <span>Ver Modelo do Atestado</span>
+            </a>
+          </div>
+
+          <!-- Métricas Compactas -->
+          <div class="grid grid-cols-3 gap-3 pt-4">
+            <div class="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-card">
+              <p class="font-display font-extrabold text-xl sm:text-2xl text-brand-green">96%</p>
+              <p class="text-[11px] font-medium text-slate-500 leading-tight mt-0.5">Resolução já na 1ª consulta</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-card">
+              <p class="font-display font-extrabold text-xl sm:text-2xl text-brand-text">~10 min</p>
+              <p class="text-[11px] font-medium text-slate-500 leading-tight mt-0.5">Tempo médio de atendimento</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-card">
+              <p class="font-display font-extrabold text-xl sm:text-2xl text-brand-blue">100%</p>
+              <p class="text-[11px] font-medium text-slate-500 leading-tight mt-0.5">Válido em todo o Brasil</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Médico Representante -->
+        <div class="lg:col-span-6 hero-animate">
+          <div class="relative rounded-3xl bg-white p-3.5 shadow-soft border border-slate-200/80">
+            <div class="relative rounded-2xl overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=1100&q=85" alt="Dr. Henrique Alencar - Médico Clínico Geral ClickSaúde" class="w-full h-[360px] sm:h-[430px] object-cover object-top">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#06291F]/90 via-[#06291F]/20 to-transparent"></div>
+              
+              <!-- Badge Online Superior -->
+              <div class="absolute top-4 left-4 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/55 backdrop-blur-md text-white text-xs font-semibold">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Médico em Atendimento Online</span>
+              </div>
+
+              <!-- Card Sobreposto com Dados do Médico -->
+              <div class="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md p-4 rounded-2xl border border-white/60 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h2 class="font-display font-extrabold text-base sm:text-lg text-brand-text">Dr. Henrique Alencar</h2>
+                    <span class="material-symbols-outlined text-brand-blue text-lg" title="Médico Verificado">verified</span>
+                  </div>
+                  <p class="text-xs font-semibold text-slate-600">Clínico Geral • Telemedicina & Triagem Aguda</p>
+                  <p class="text-[11px] text-brand-green font-bold mt-0.5">Avaliação humanizada com emissão digital no ato da consulta</p>
+                </div>
+                <a href="#triagem" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-green text-white text-xs font-bold hover:bg-brand-green-dark transition-colors shrink-0">
+                  <span>Consultar Agora</span>
+                  <span class="material-symbols-outlined text-sm">videocam</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
-      <div class="hero-visual reveal">
-        <div class="hero-photo"><img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=85" alt="Profissional de saúde em ambiente de atendimento" onerror="this.style.display='none'"><div class="photo-overlay"></div><div class="photo-tag"><span class="live-dot"></span> Cuidado de onde você estiver</div></div>
-        <div class="floating-card floating-top"><span class="float-icon">✚</span><div><strong>Atendimento online</strong><small>Com orientação profissional</small></div></div>
-        <div class="floating-card floating-bottom"><div class="mini-avatar">CS</div><div><strong>Uma jornada mais simples</strong><small>Do primeiro contato ao atendimento</small></div><span class="float-check">✓</span></div>
-        <div class="hero-orbit"></div>
+    </section>
+
+    <!-- BARRA DE CREDIBILIDADE VERDE -->
+    <section class="bg-brand-green text-white py-5 border-y border-brand-green-dark">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center sm:text-left">
+        <div class="flex items-center justify-center sm:justify-start gap-3">
+          <span class="material-symbols-outlined text-2xl text-emerald-200">description</span>
+          <div>
+            <p class="font-display font-bold text-sm">Atestado Médico em PDF</p>
+            <p class="text-xs text-emerald-100">Assinatura digital ICP-Brasil e QR Code</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-center sm:justify-start gap-3">
+          <span class="material-symbols-outlined text-2xl text-emerald-200">bolt</span>
+          <div>
+            <p class="font-display font-bold text-sm">Processo Sem Burocracia</p>
+            <p class="text-xs text-emerald-100">Preencheu, consultou, recebeu no celular</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-center sm:justify-start gap-3">
+          <span class="material-symbols-outlined text-2xl text-emerald-200">lock</span>
+          <div>
+            <p class="font-display font-bold text-sm">Sigilo Médico Garantido</p>
+            <p class="text-xs text-emerald-100">Proteção integral de dados pela LGPD</p>
+          </div>
+        </div>
       </div>
-      <div class="hero-bottom-note"><span>01 / 04</span><span class="note-line"></span><span>SAÚDE COM MAIS PRATICIDADE</span></div>
     </section>
 
-    <section class="trust-strip"><div><span class="trust-symbol">◈</span><p><strong>Praticidade</strong><small>Atendimento online</small></p></div><div><span class="trust-symbol">♡</span><p><strong>Acolhimento</strong><small>Escuta individual</small></p></div><div><span class="trust-symbol">⌁</span><p><strong>Transparência</strong><small>Etapas bem explicadas</small></p></div><div><span class="trust-symbol">▣</span><p><strong>Privacidade</strong><small>Cuidado com seus dados</small></p></div></section>
+    <!-- SEÇÃO ESPECIAL: MODELO DE ATESTADO DIGITAL + DIREÇÃO CLÍNICA -->
+    <section id="atestado-digital" class="py-14 bg-white border-b border-slate-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        
+        <!-- Texto Persuasivo -->
+        <div class="lg:col-span-6 space-y-5 reveal-up">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tertiary-container text-brand-blue text-xs font-bold uppercase">
+            <span class="material-symbols-outlined text-sm">fact_check</span>
+            Documentação Médica Imediata
+          </span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-brand-text leading-tight">
+            Basta realizar a consulta online para receber seu documento válido.
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            Muitos pacientes enfrentam filas de horas em prontos-socorros apenas para passar por uma avaliação clínica simples. Na <strong>ClickSaúde</strong>, nosso objetivo é facilitar o seu acesso: você relata seus sintomas na pré-avaliação, conversa por vídeo com o médico e, havendo quadro clínico compatível, o atestado é liberado imediatamente.
+          </p>
 
-    <section class="section section-benefits" id="beneficios"><div class="section-heading reveal"><div><div class="eyebrow">MENOS BARREIRAS, MAIS CUIDADO</div><h2>Uma experiência pensada<br>para a vida <em>real.</em></h2></div><p>Nem sempre é fácil encaixar o cuidado com a saúde em uma agenda cheia. A tecnologia pode aproximar você de uma orientação profissional, sem complicar o caminho.</p></div>
-      <div class="benefit-grid"><article class="benefit-card benefit-featured reveal"><div class="card-index">01 — PRATICIDADE</div><div class="line-icon">◷</div><h3>Mais facilidade para começar.</h3><p>Faça seu primeiro contato online e conheça as etapas antes de confirmar qualquer atendimento.</p><span class="card-arrow">↗</span><div class="card-decoration"></div></article>
-      <article class="benefit-card reveal"><div class="card-index">02 — ACOLHIMENTO</div><div class="line-icon">♡</div><h3>Você é ouvido com atenção.</h3><p>O atendimento considera suas dúvidas, seu contexto e suas necessidades individuais.</p><span class="card-arrow">↗</span></article>
-      <article class="benefit-card reveal"><div class="card-index">03 — CLAREZA</div><div class="line-icon">⌘</div><h3>Informação sem complicação.</h3><p>Entenda como funciona, quais são as condições e o que esperar em cada etapa.</p><span class="card-arrow">↗</span></article></div>
+          <ul class="space-y-3 pt-1">
+            <li class="flex items-start gap-3">
+              <span class="material-symbols-outlined text-brand-green text-xl mt-0.5">check_circle</span>
+              <span class="text-sm text-slate-700"><strong>Alta resolutividade:</strong> Avaliamos quadros virais, enxaqueca, indisposição gastrointestinal, dores lombares, febre e mal-estar geral.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="material-symbols-outlined text-brand-green text-xl mt-0.5">check_circle</span>
+              <span class="text-sm text-slate-700"><strong>Aceito em empresas e faculdades:</strong> Documento emitido conforme normas do Conselho Federal de Medicina (CFM) com validação digital.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="material-symbols-outlined text-brand-green text-xl mt-0.5">check_circle</span>
+              <span class="text-sm text-slate-700"><strong>Envio direto no WhatsApp:</strong> Assim que a consulta termina, o arquivo PDF já vai para o seu celular.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Visualização Realista do Documento Digital -->
+        <div class="lg:col-span-6 reveal-up">
+          <div class="rounded-3xl bg-brand-bg p-5 sm:p-7 border border-slate-200/80 shadow-soft">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-card space-y-5 relative overflow-hidden">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-lg bg-brand-green text-white flex items-center justify-center font-bold">+</div>
+                  <div>
+                    <p class="font-display font-extrabold text-sm text-brand-text">ClickSaúde Telemedicina</p>
+                    <p class="text-[11px] text-slate-400">Documento Médico Digital Assinado</p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-md bg-emerald-50 text-brand-green font-mono text-[11px] font-bold">AUTENTICADO</span>
+              </div>
+
+              <div class="space-y-2 text-xs text-slate-600">
+                <p class="font-display font-bold text-sm text-brand-text uppercase tracking-wide">Atestado Médico / Declaração de Atendimento</p>
+                <p>Atesto para os devidos fins que o(a) paciente passou por avaliação médica por teleconsulta nesta data, necessitando de afastamento de suas atividades laborais/acadêmicas pelo período indicado na avaliação clínica.</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-surface-low border border-slate-200/60 text-xs">
+                <div>
+                  <span class="text-slate-400 block text-[11px]">Médico Responsável</span>
+                  <strong class="text-brand-text">Dr. Henrique Alencar</strong>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[11px]">Validação Eletrônica</span>
+                  <strong class="text-brand-blue font-mono">ICP-Brasil • QR Code</strong>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                <div class="flex items-center gap-2 text-xs text-slate-500">
+                  <span class="material-symbols-outlined text-brand-green text-lg">verified_user</span>
+                  <span>Conferência online instantânea</span>
+                </div>
+                <div class="w-11 h-11 rounded-lg bg-slate-900 text-white flex items-center justify-center">
+                  <span class="material-symbols-outlined text-2xl">qr_code_2</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
     </section>
 
-    <section class="section how-section" id="como-funciona"><div class="section-heading centered reveal"><div class="eyebrow">SIMPLES DO PRIMEIRO PASSO AO ATENDIMENTO</div><h2>Como funciona a <em>ClickSaúde?</em></h2><p>Um caminho organizado para você entender o serviço e conversar com a equipe.</p></div>
-      <div class="steps"><article class="step reveal"><span class="step-number">01</span><div class="step-icon">☏</div><h3>Faça sua solicitação</h3><p>Preencha o formulário inicial com seus dados de contato e conte, de forma breve, o que procura.</p><span class="step-connector"></span></article><article class="step reveal"><span class="step-number">02</span><div class="step-icon">◎</div><h3>Receba o contato da equipe</h3><p>Nossa equipe explica disponibilidade, valores, orientações e os próximos passos.</p><span class="step-connector"></span></article><article class="step reveal"><span class="step-number">03</span><div class="step-icon">✚</div><h3>Realize a consulta</h3><p>Quando aplicável, o atendimento acontece por videochamada com profissional habilitado.</p></article></div>
-      <div class="info-banner reveal"><div class="info-icon">i</div><div><strong>Importante: atendimento responsável</strong><p>O formulário não substitui uma consulta e não garante diagnóstico, receita ou atestado. Qualquer documentação médica depende de avaliação individual do profissional responsável.</p></div></div>
+    <!-- COMO FUNCIONA (COMPACTO E DIRETO) -->
+    <section id="como-funciona" class="py-14 bg-brand-bg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-green">Passo a Passo</span>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-brand-text mt-1">Como conseguir seu atendimento em 3 passos</h2>
+          </div>
+          <p class="text-sm text-slate-600 max-w-md">Tudo pensado para ser resolvido rapidamente do seu próprio celular.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-card reveal-up">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-11 h-11 rounded-xl bg-brand-green text-white flex items-center justify-center">
+                <span class="material-symbols-outlined text-xl">edit_note</span>
+              </div>
+              <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-primary-container text-brand-green">01</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-brand-text">Envie a Pré-Avaliação</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">Preencha seus dados e sintomas no formulário logo abaixo. Leva menos de 60 segundos.</p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-card reveal-up">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-11 h-11 rounded-xl bg-brand-green text-white flex items-center justify-center">
+                <span class="material-symbols-outlined text-xl">chat</span>
+              </div>
+              <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-primary-container text-brand-green">02</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-brand-text">Liberação no WhatsApp</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">Nossa equipe analisa sua ficha na hora e chama você no WhatsApp para iniciar a consulta.</p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-card reveal-up">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-11 h-11 rounded-xl bg-brand-green text-white flex items-center justify-center">
+                <span class="material-symbols-outlined text-xl">task_alt</span>
+              </div>
+              <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-primary-container text-brand-green">03</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-brand-text">Consulta e Atestado PDF</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">Realize a consulta rápida por vídeo e receba seu atestado ou receita digital na mesma hora.</p>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section class="section experience-section" id="seguranca"><div class="experience-image reveal"><img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1100&q=85" alt="Profissional de saúde em consultório" onerror="this.style.display='none'"><div class="image-caption"><span>CLICKSAÚDE</span><strong>Cuidado próximo,<br>mesmo à distância.</strong></div></div><div class="experience-copy reveal"><div class="eyebrow">TECNOLOGIA COM RESPONSABILIDADE</div><h2>Cuidar também é <em>respeitar sua história.</em></h2><p>Acreditamos que uma boa experiência começa com informação clara, escuta e respeito. Por isso, cada etapa deve ser explicada e conduzida com responsabilidade.</p><ul class="check-list"><li><span>✓</span><div><strong>Orientação individual</strong><small>Suas dúvidas são consideradas durante o atendimento.</small></div></li><li><span>✓</span><div><strong>Profissionais habilitados</strong><small>A avaliação clínica é responsabilidade do profissional que atende.</small></div></li><li><span>✓</span><div><strong>Privacidade como prioridade</strong><small>Informações pessoais e de saúde exigem proteção reforçada.</small></div></li></ul><a href="#solicitar" class="text-link green-link">Conheça o próximo passo <span>↗</span></a></div></section>
+    <!-- FORMULÁRIO DE PRÉ-AVALIAÇÃO CLÍNICA -->
+    <section id="triagem" class="py-14 bg-white border-y border-slate-200/70">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-brand-bg rounded-3xl border border-slate-200 shadow-soft overflow-hidden">
+          
+          <div class="bg-gradient-to-r from-[#06291F] via-brand-green-dark to-brand-green px-6 py-7 sm:px-10 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold uppercase tracking-wider mb-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                Triagem Prioritária Online
+              </span>
+              <h2 class="font-display font-extrabold text-2xl sm:text-3xl">Formulário de Pré-Avaliação</h2>
+              <p class="text-xs sm:text-sm text-emerald-100 mt-1">Preencha para verificar disponibilidade imediata e iniciar sua consulta com o médico.</p>
+            </div>
+            <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=200&q=80" alt="Dr. Henrique Alencar" class="w-16 h-16 rounded-2xl object-cover object-top border-2 border-emerald-300/60 shrink-0 hidden sm:block">
+          </div>
 
-    <section class="section request-section" id="solicitar"><div class="request-intro reveal"><div class="eyebrow">COMECE POR AQUI</div><h2>Vamos entender como podemos <em>ajudar?</em></h2><p>Preencha a solicitação inicial. A equipe poderá entrar em contato para explicar o funcionamento e verificar a disponibilidade de atendimento.</p><div class="request-note"><span>✦</span><p><strong>Sem compromisso nesta etapa.</strong><br>Enviar o formulário não confirma consulta nem garante emissão de documentação médica.</p></div><div class="contact-mini"><span class="contact-icon">◷</span><div><strong>Prefere conversar?</strong><small>Você também pode falar com a equipe pelo WhatsApp.</small><a id="whatsLink" href="#" target="_blank" rel="noopener">Abrir WhatsApp ↗</a></div></div></div>
-      <form class="request-form reveal" id="requestForm" novalidate><div class="form-top"><div><span class="form-step">FORMULÁRIO INICIAL · 2 MIN</span><h3>Solicitar contato</h3></div><span class="form-lock">⌑ Dados protegidos</span></div>
-        <div class="form-grid"><label class="field full">Nome completo<input name="name" autocomplete="name" placeholder="Como podemos chamar você?" required minlength="3"></label>
-        <label class="field">Idade<select name="age" required><option value="">Selecione</option><option value="18+">18 anos ou mais</option><option value="under18">Menos de 18 anos</option></select></label>
-        <label class="field">WhatsApp<input name="phone" type="tel" autocomplete="tel" placeholder="(00) 00000-0000" required></label>
-        <label class="field full">O que você procura?<select name="requestType" required><option value="">Selecione uma opção</option><option>Conhecer como funciona a teleconsulta</option><option>Solicitar informações sobre atendimento</option><option>Agendar uma avaliação médica</option><option>Outro assunto</option></select></label>
-        <label class="field full">Melhor período para contato<select name="period" required><option value="">Selecione</option><option>Manhã</option><option>Tarde</option><option>Noite</option><option>Qualquer período</option></select></label>
-        <label class="consent full"><input type="checkbox" name="consent" required><span>Autorizo o contato da equipe para tratar desta solicitação e declaro que li o aviso de privacidade. <a href="#privacy">Saiba mais</a>.</span></label>
-        <div class="guardian-note full" id="guardianNote" hidden>Para pessoas menores de 18 anos, a solicitação deverá ser realizada com participação do responsável legal. Não prossiga sem essa autorização.</div>
-        <button class="button form-submit full" type="submit">Enviar solicitação <span>↗</span></button><p class="form-disclaimer full">Protótipo demonstrativo: este formulário não envia nem armazena dados. Não informe sintomas, documentos ou outras informações médicas nesta versão.</p></div>
-        <div class="form-feedback" id="formFeedback" role="status" aria-live="polite"></div>
-      </form>
+          <form id="triage-form" class="p-6 sm:p-9 space-y-5 bg-white">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="patient-name" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">Nome completo *</label>
+                <input type="text" id="patient-name" required placeholder="Digite seu nome completo" class="w-full rounded-xl border-slate-300 bg-surface-low/50 px-4 py-3 text-sm focus:border-brand-green focus:ring-brand-green">
+              </div>
+
+              <div>
+                <label for="patient-whatsapp" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">Seu WhatsApp (com DDD) *</label>
+                <input type="tel" id="patient-whatsapp" required maxlength="15" placeholder="(11) 99999-9999" class="w-full rounded-xl border-slate-300 bg-surface-low/50 px-4 py-3 text-sm focus:border-brand-green focus:ring-brand-green">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              <div>
+                <label for="patient-cpf" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">CPF (para o documento)</label>
+                <input type="text" id="patient-cpf" maxlength="14" placeholder="000.000.000-00" class="w-full rounded-xl border-slate-300 bg-surface-low/50 px-4 py-3 text-sm focus:border-brand-green focus:ring-brand-green">
+              </div>
+
+              <div>
+                <label for="patient-age" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">Idade *</label>
+                <input type="number" id="patient-age" min="1" max="120" required placeholder="Ex.: 26" class="w-full rounded-xl border-slate-300 bg-surface-low/50 px-4 py-3 text-sm focus:border-brand-green focus:ring-brand-green">
+              </div>
+
+              <div>
+                <label for="patient-need" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">O que você precisa? *</label>
+                <select id="patient-need" required class="w-full rounded-xl border-slate-300 bg-surface-low/50 px-4 py-3 text-sm focus:border-brand-green focus:ring-brand-green">
+                  <option value="Consulta + Atestado Médico">Consulta + Atestado Médico</option>
+                  <option value="Teleconsulta Clínica Geral">Teleconsulta Clínica Geral</option>
+                  <option value="Consulta + Receita Digital">Consulta + Receita Digital</option>
+                  <option value="Solicitação de Exames">Solicitação de Exames</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="symptom-duration" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">Início dos sintomas *</label>
+                <select id="symptom-duration" required class="w-full rounded-xl border-slate-300 bg-surface-low/50 px-4 py-3 text-sm focus:border-brand-green focus:ring-brand-green">
+                  <option value="Hoje (menos de 24h)">Hoje (menos de 24h)</option>
+                  <option value="1 a 2 dias">1 a 2 dias</option>
+                  <option value="3 a 5 dias">3 a 5 dias</option>
+                  <option value="Mais de 5 dias">Mais de 5 dias</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="days-needed" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">Dias de repouso necessários</label>
+                <select id="days-needed" class="w-full rounded-xl border-slate-300 bg-surface-low/50 px-4 py-3 text-sm focus:border-brand-green focus:ring-brand-green">
+                  <option value="1 dia (Hoje)">1 dia (Hoje)</option>
+                  <option value="2 dias">2 dias</option>
+                  <option value="3 dias">3 dias</option>
+                  <option value="A avaliar na consulta">A avaliar na consulta</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="patient-symptoms" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">O que você está sentindo? *</label>
+              <textarea id="patient-symptoms" rows="3" required placeholder="Descreva seus sintomas (ex.: febre, dor no corpo, garganta inflamada, enxaqueca, mal-estar...)" class="w-full rounded-xl border-slate-300 bg-surface-low/50 px-4 py-3 text-sm focus:border-brand-green focus:ring-brand-green"></textarea>
+            </div>
+
+            <div class="flex items-start gap-2.5">
+              <input type="checkbox" id="lgpd-consent" required checked class="mt-0.5 rounded border-slate-300 text-brand-green focus:ring-brand-green">
+              <label for="lgpd-consent" class="text-xs text-slate-600">
+                Autorizo o envio da minha pré-avaliação para contato imediato da equipe ClickSaúde via WhatsApp (LGPD).
+              </label>
+            </div>
+
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-brand-green text-white font-bold text-base shadow-soft hover:bg-brand-green-dark transition-all">
+              <span class="material-symbols-outlined">send</span>
+              <span>Enviar Pré-Avaliação e Iniciar Atendimento</span>
+            </button>
+          </form>
+
+          <!-- Tela de Sucesso -->
+          <div id="triage-success" class="hidden p-8 sm:p-12 text-center space-y-4 bg-white">
+            <div class="w-16 h-16 rounded-full bg-primary-container text-brand-green flex items-center justify-center mx-auto">
+              <span class="material-symbols-outlined text-4xl">check_circle</span>
+            </div>
+            <h3 class="font-display font-extrabold text-2xl text-brand-text">Ficha Recebida com Sucesso!</h3>
+            <p class="text-sm text-slate-600 max-w-md mx-auto">
+              Protocolo <strong id="success-protocol" class="text-brand-green font-mono"></strong> registrado. Nossa equipe médica já recebeu sua pré-avaliação e vai chamar no seu WhatsApp em instantes.
+            </p>
+            <div class="pt-3 flex flex-wrap justify-center gap-3">
+              <button type="button" onclick="resetTriageForm()" class="px-5 py-2.5 rounded-full border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                Nova Solicitação
+              </button>
+              <button type="button" onclick="openAdminGate()" class="px-5 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
+                Abrir Painel Admin
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
     </section>
 
-    <section class="section faq-section" id="duvidas"><div class="section-heading centered reveal"><div class="eyebrow">AINDA TEM DÚVIDAS?</div><h2>Respostas para você seguir <em>com confiança.</em></h2><p>Veja algumas informações importantes sobre o atendimento online.</p></div><div class="faq-list"><details class="faq-item"><summary>Como funciona uma consulta online?<span>+</span></summary><p>Quando indicada e disponível, a consulta acontece por videochamada, em horário combinado, com profissional habilitado. O profissional conversa com você e avalia a situação individualmente.</p></details><details class="faq-item"><summary>O formulário confirma uma consulta?<span>+</span></summary><p>Não. Ele registra apenas uma solicitação de contato. A equipe precisa confirmar disponibilidade, condições e orientações antes de qualquer agendamento.</p></details><details class="faq-item"><summary>É possível receber atestado ou receita?<span>+</span></summary><p>A emissão de documentos não é automática nem garantida. Cabe exclusivamente ao profissional habilitado decidir, após avaliação clínica, se existe indicação e se a modalidade de atendimento permite a emissão.</p></details><details class="faq-item"><summary>Preciso instalar algum aplicativo?<span>+</span></summary><p>Isso depende da ferramenta de videochamada adotada pela equipe. As instruções serão informadas antes do atendimento.</p></details><details class="faq-item"><summary>E se for uma emergência?<span>+</span></summary><p>A teleconsulta não substitui atendimento de urgência. Em situação grave ou emergência, procure um serviço presencial imediatamente ou ligue 192 (SAMU).</p></details></div></section>
+    <!-- AVALIAÇÕES REAIS / DEPOIMENTOS -->
+    <section class="py-14 bg-brand-bg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-green">Experiência dos Pacientes</span>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-brand-text mt-1">Quem consultou aprova a agilidade</h2>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200/80 text-xs font-bold text-brand-text self-start">
+            <span class="material-symbols-outlined text-amber-500 text-base">star</span>
+            <span>4.9/5 de satisfação no atendimento online</span>
+          </div>
+        </div>
 
-    <section class="final-cta"><div><span class="eyebrow light-eyebrow">SEU PRÓXIMO PASSO COMEÇA COM INFORMAÇÃO</span><h2>Mais clareza para cuidar<br>de você.</h2><p>Converse com a equipe e entenda as possibilidades de atendimento.</p></div><a class="button button-light" href="#solicitar">Solicitar contato <span>↗</span></a><div class="cta-decoration"></div></section>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <article class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-card space-y-3 reveal-up">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-primary-container text-brand-green font-display font-bold flex items-center justify-center">LC</div>
+                <div>
+                  <h3 class="font-display font-bold text-sm text-brand-text">Lucas Carvalho</h3>
+                  <p class="text-[11px] text-slate-400">São Paulo • SP</p>
+                </div>
+              </div>
+              <span class="text-amber-500 text-xs font-bold">★★★★★</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              “Acordei com enxaqueca forte e febre, não tinha condições de ir até a UPA. Fiz a pré-avaliação, passei na consulta com o Dr. Henrique e em 15 minutos já estava com meu atestado no WhatsApp.”
+            </p>
+          </article>
+
+          <article class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-card space-y-3 reveal-up">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-tertiary-container text-brand-blue font-display font-bold flex items-center justify-center">AM</div>
+                <div>
+                  <h3 class="font-display font-bold text-sm text-brand-text">Amanda Martins</h3>
+                  <p class="text-[11px] text-slate-400">Campinas • SP</p>
+                </div>
+              </div>
+              <span class="text-amber-500 text-xs font-bold">★★★★★</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              “Super prático e sem enrolação. O médico foi muito atencioso na chamada de vídeo, me passou a receita e o atestado do dia com QR Code. A empresa aceitou na hora.”
+            </p>
+          </article>
+
+          <article class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-card space-y-3 reveal-up">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-primary-container text-brand-green font-display font-bold flex items-center justify-center">GR</div>
+                <div>
+                  <h3 class="font-display font-bold text-sm text-brand-text">Gabriel Rocha</h3>
+                  <p class="text-[11px] text-slate-400">Curitiba • PR</p>
+                </div>
+              </div>
+              <span class="text-amber-500 text-xs font-bold">★★★★★</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              “Melhor experiência que já tive em teleconsulta. Tudo direto pelo celular, atendimento humano no WhatsApp e documento emitido logo após a avaliação.”
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ COMPACTO -->
+    <section id="duvidas" class="py-14 bg-white border-t border-slate-200/70">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="text-center">
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-brand-text">Perguntas Frequentes</h2>
+          <p class="text-sm text-slate-600 mt-1">Respostas rápidas antes de iniciar sua consulta.</p>
+        </div>
+
+        <div class="space-y-3">
+          <details open class="rounded-2xl bg-brand-bg border border-slate-200/80">
+            <summary class="flex items-center justify-between p-5 cursor-pointer font-display font-bold text-sm sm:text-base text-brand-text">
+              <span>Como funciona a emissão do atestado após a consulta?</span>
+              <span class="material-symbols-outlined text-brand-green accordion-chevron transition-transform">expand_more</span>
+            </summary>
+            <div class="px-5 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Após preencher a pré-avaliação, nossa equipe libera sua teleconsulta pelo WhatsApp. Durante o atendimento por vídeo, o médico avalia seus sintomas e, havendo indicação clínica, emite o atestado digital em PDF com assinatura eletrônica e QR Code imediatamente.
+            </div>
+          </details>
+
+          <details class="rounded-2xl bg-brand-bg border border-slate-200/80">
+            <summary class="flex items-center justify-between p-5 cursor-pointer font-display font-bold text-sm sm:text-base text-brand-text">
+              <span>O atestado digital é aceito no trabalho ou faculdade?</span>
+              <span class="material-symbols-outlined text-brand-green accordion-chevron transition-transform">expand_more</span>
+            </summary>
+            <div class="px-5 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Sim. Todos os documentos emitidos seguem a regulamentação da telemedicina no Brasil (Resolução CFM), contendo identificação do médico, assinatura digital ICP-Brasil e código de validação online.
+            </div>
+          </details>
+
+          <details class="rounded-2xl bg-brand-bg border border-slate-200/80">
+            <summary class="flex items-center justify-between p-5 cursor-pointer font-display font-bold text-sm sm:text-base text-brand-text">
+              <span>Quanto tempo demora para ser atendido?</span>
+              <span class="material-symbols-outlined text-brand-green accordion-chevron transition-transform">expand_more</span>
+            </summary>
+            <div class="px-5 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Em horário de plantão ativo, nossa equipe analisa sua pré-avaliação e chama no WhatsApp em média entre 5 e 15 minutos.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
   </main>
-  <footer class="site-footer" id="privacy"><div class="footer-main"><div class="footer-brand"><a class="brand brand-light" href="#top"><span class="brand-mark">✚</span><span>Click<span>Saúde</span></span></a><p>Telemedicina com praticidade, acolhimento e orientação profissional.</p></div><div><strong>Navegação</strong><a href="#como-funciona">Como funciona</a><a href="#beneficios">Benefícios</a><a href="#duvidas">Perguntas frequentes</a></div><div><strong>Informações</strong><a href="#privacy">Aviso de privacidade</a><a href="#privacy">Termos de uso</a><a href="admin.html">Acesso administrativo</a></div><div><strong>Contato</strong><span>WhatsApp: configurar</span><span>E-mail: configurar</span></div></div><div class="footer-bottom"><span>© 2026 ClickSaúde. Todos os direitos reservados.</span><span>Atendimento responsável começa com transparência.</span></div><p class="footer-legal">ClickSaúde é uma marca em desenvolvimento. Dados institucionais, responsáveis técnicos, registros, políticas e canais oficiais devem ser validados antes da publicação.</p></footer>
-  <script src="app.js"></script>
-</body></html>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#06291F] text-slate-300 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-brand-green flex items-center justify-center text-white font-bold">+</div>
+        <span class="font-display font-extrabold text-white text-lg">ClickSaúde</span>
+      </div>
+      <p class="text-xs text-emerald-200/70 text-center">
+        © 2026 ClickSaúde • Teleconsulta Médica & Triagem Digital. Todos os direitos reservados.
+      </p>
+      <button type="button" onclick="openAdminGate()" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 hover:text-emerald-300">
+        <span class="material-symbols-outlined text-sm">lock</span>
+        <span>Server Admin</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL LOGIN ADMIN -->
+  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-primary-container text-brand-green flex items-center justify-center">
+            <span class="material-symbols-outlined">shield_person</span>
+          </div>
+          <div>
+            <h3 class="font-display font-extrabold text-lg text-brand-text">Server Admin • ClickSaúde</h3>
+            <p class="text-xs text-slate-500">Aprovação de Triagens & Disparo x1</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAdminGate()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+
+      <form id="admin-login-form" class="space-y-4">
+        <div>
+          <label for="admin-password" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Senha do Painel</label>
+          <input type="password" id="admin-password" required placeholder="Senha padrão: admin123" class="w-full rounded-xl border-slate-300 px-4 py-3 text-sm focus:border-brand-green focus:ring-brand-green">
+          <p id="admin-login-error" class="hidden text-xs text-rose-600 font-bold mt-1.5">Senha incorreta.</p>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-green text-white font-bold text-sm hover:bg-brand-green-dark transition-colors">
+          Acessar Painel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- DASHBOARD ADMIN COMPLETO -->
+  <div id="admin-dashboard" class="hidden fixed inset-0 z-50 bg-slate-100 overflow-y-auto">
+    <div class="sticky top-0 z-10 bg-[#06291F] text-white px-4 sm:px-8 h-16 flex items-center justify-between shadow-md">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-display font-extrabold text-base sm:text-lg">ClickSaúde • Server Admin</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="toggleCloudModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-emerald-300">
+          <span class="material-symbols-outlined text-sm">cloud_sync</span>
+          <span class="hidden sm:inline">Nuvem</span>
+        </button>
+        <button type="button" onclick="seedDemoLeads()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">
+          <span class="material-symbols-outlined text-sm">person_add</span>
+          <span class="hidden sm:inline">+ Teste</span>
+        </button>
+        <button type="button" onclick="closeAdminDashboard()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 text-xs font-bold">
+          <span class="material-symbols-outlined text-sm">logout</span>
+          <span>Sair</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Configuração Opcional Supabase -->
+    <div id="cloud-config-box" class="hidden max-w-7xl mx-auto px-4 sm:px-8 pt-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="font-display font-bold text-sm text-slate-900">Sincronização em Tempo Real (Supabase REST API)</h4>
+          <button type="button" onclick="toggleCloudModal()" class="text-xs text-slate-400 hover:text-slate-600">Fechar</button>
+        </div>
+        <p class="text-xs text-slate-500">Cole a URL e a Anon Key da sua tabela <code>triagens</code> no Supabase para receber leads enviados por outros celulares em tempo real.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input type="url" id="sb-url" placeholder="https://seu-projeto.supabase.co" class="rounded-xl border-slate-300 text-xs px-3 py-2.5">
+          <input type="text" id="sb-key" placeholder="Anon Public Key" class="rounded-xl border-slate-300 text-xs px-3 py-2.5">
+          <button type="button" onclick="saveCloudConfig()" class="rounded-xl bg-brand-green text-white text-xs font-bold py-2.5 hover:bg-brand-green-dark">Salvar Conexão</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
+      <!-- Contadores -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <p class="text-[11px] font-bold text-slate-400 uppercase">Total Fichas</p>
+          <p id="stat-total" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <p class="text-[11px] font-bold text-amber-600 uppercase">Aguardando</p>
+          <p id="stat-pending" class="font-display font-extrabold text-2xl sm:text-3xl text-amber-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <p class="text-[11px] font-bold text-emerald-600 uppercase">Aprovados</p>
+          <p id="stat-approved" class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <p class="text-[11px] font-bold text-rose-600 uppercase">Recusados</p>
+          <p id="stat-rejected" class="font-display font-extrabold text-2xl sm:text-3xl text-rose-600 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Barra de Filtros -->
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="setAdminFilter('all')" data-filter="all" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white">Todos</button>
+          <button type="button" onclick="setAdminFilter('pending')" data-filter="pending" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Pendentes</button>
+          <button type="button" onclick="setAdminFilter('approved')" data-filter="approved" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Aprovados</button>
+          <button type="button" onclick="setAdminFilter('rejected')" data-filter="rejected" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Recusados</button>
+        </div>
+        <button type="button" onclick="clearAllLeads()" class="text-xs font-bold text-rose-600 hover:underline px-2">Limpar tudo</button>
+      </div>
+
+      <!-- Cards de Pacientes -->
+      <div id="admin-leads-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </div>
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
