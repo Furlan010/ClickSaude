@@ -1,369 +1,51 @@
-const CLICKSAUDE_CONFIG = {
-  adminPassword: "admin123",
-  storageKey: "clicksaude_triage_v2",
-  cloudConfigKey: "clicksaude_supabase_cfg",
-  doctorName: "Dr. Henrique Alencar",
-  clinicName: "ClickSaúde"
-};
-
-let currentFilter = "all";
-
-window.addEventListener("DOMContentLoaded", () => {
-  const loader = document.getElementById("intro-loader");
-  const bar = document.getElementById("loader-bar");
-
-  if (bar) {
-    setTimeout(() => {
-      bar.style.width = "100%";
-    }, 80);
-  }
-
-  setTimeout(() => {
-    if (loader) {
-      loader.style.opacity = "0";
-      setTimeout(() => loader.remove(), 450);
-    }
-
-    if (window.gsap) {
-      gsap.from(".hero-animate", {
-        y: 22,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.15,
-        ease: "power3.out"
-      });
-
-      if (window.ScrollTrigger) {
-        gsap.registerPlugin(ScrollTrigger);
-        gsap.utils.toArray(".reveal-up").forEach((el) => {
-          gsap.from(el, {
-            scrollTrigger: {
-              trigger: el,
-              start: "top 88%"
-            },
-            y: 24,
-            opacity: 0,
-            duration: 0.65,
-            ease: "power2.out"
-          });
-        });
-      }
-    }
-  }, 850);
-
-  if (window.location.hash === "#admin") {
-    openAdminGate();
-  }
-});
-
-const phoneInput = document.getElementById("patient-whatsapp");
-if (phoneInput) {
-  phoneInput.addEventListener("input", (e) => {
-    let v = e.target.value.replace(/\D/g, "").slice(0, 11);
-    if (v.length > 6) {
-      v = `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7)}`;
-    } else if (v.length > 2) {
-      v = `(${v.slice(0, 2)}) ${v.slice(2)}`;
-    } else if (v.length > 0) {
-      v = `(${v}`;
-    }
-    e.target.value = v;
-  });
-}
-
-const cpfInput = document.getElementById("patient-cpf");
-if (cpfInput) {
-  cpfInput.addEventListener("input", (e) => {
-    let v = e.target.value.replace(/\D/g, "").slice(0, 11);
-    if (v.length > 9) {
-      v = `${v.slice(0, 3)}.${v.slice(3, 6)}.${v.slice(6, 9)}-${v.slice(9)}`;
-    } else if (v.length > 6) {
-      v = `${v.slice(0, 3)}.${v.slice(3, 6)}.${v.slice(6)}`;
-    } else if (v.length > 3) {
-      v = `${v.slice(0, 3)}.${v.slice(3)}`;
-    }
-    e.target.value = v;
-  });
-}
-
-function getSubmissions() {
-  try {
-    return JSON.parse(localStorage.getItem(CLICKSAUDE_CONFIG.storageKey)) || [];
-  } catch {
-    return [];
-  }
-}
-
-function saveSubmissions(list) {
-  localStorage.setItem(CLICKSAUDE_CONFIG.storageKey, JSON.stringify(list));
-}
-
-function getCloudConfig() {
-  try {
-    return JSON.parse(localStorage.getItem(CLICKSAUDE_CONFIG.cloudConfigKey)) || null;
-  } catch {
-    return null;
-  }
-}
-
-function toggleCloudModal() {
-  const box = document.getElementById("cloud-config-box");
-  box.classList.toggle("hidden");
-  const cfg = getCloudConfig();
-  if (cfg) {
-    document.getElementById("sb-url").value = cfg.url || "";
-    document.getElementById("sb-key").value = cfg.key || "";
-  }
-}
-
-function saveCloudConfig() {
-  const url = document.getElementById("sb-url").value.trim().replace(/\/$/, "");
-  const key = document.getElementById("sb-key").value.trim();
-  if (!url || !key) {
-    alert("Preencha URL e Anon Key do Supabase.");
-    return;
-  }
-  localStorage.setItem(CLICKSAUDE_CONFIG.cloudConfigKey, JSON.stringify({ url, key }));
-  alert("Conexão Supabase salva com sucesso!");
-  toggleCloudModal();
-  renderAdminDashboard();
-}
-
-async function pushToCloud(record) {
-  const cfg = getCloudConfig();
-  if (!cfg || !cfg.url || !cfg.key) return;
-  try {
-    await fetch(`${cfg.url}/rest/v1/triagens`, {
-      method: "POST",
-      headers: {
-        apikey: cfg.key,
-        Authorization: `Bearer ${cfg.key}`,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal"
-      },
-      body: JSON.stringify(record)
-    });
-  } catch (err) {
-    console.warn("Falha ao sincronizar com Supabase:", err);
-  }
-}
-
-function formatWhatsAppNumber(raw) {
-  const digits = (raw || "").replace(/\D/g, "");
-  if (!digits) return "";
-  return digits.startsWith("55") ? digits : "55" + digits;
-}
-
-const triageForm = document.getElementById("triage-form");
-const triageSuccess = document.getElementById("triage-success");
-
-triageForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-
-  const protocolId = "CS-" + Date.now().toString().slice(-6);
-  const newSubmission = {
-    id: protocolId,
-    createdAt: new Date().toLocaleString("pt-BR"),
-    name: document.getElementById("patient-name").value.trim(),
-    whatsapp: document.getElementById("patient-whatsapp").value.trim(),
-    cpf: document.getElementById("patient-cpf").value.trim() || "Não informado",
-    age: document.getElementById("patient-age").value.trim(),
-    need: document.getElementById("patient-need").value,
-    duration: document.getElementById("symptom-duration").value,
-    daysNeeded: document.getElementById("days-needed").value,
-    symptoms: document.getElementById("patient-symptoms").value.trim(),
-    status: "pending"
+(() => {
+  const cfg = window.CLICK_SAUDE_CONFIG || {};
+  const TOTAL_STEPS = 6;
+  const CHAT_KEY = 'clicksaude_chat_session_v1';
+  const $ = (id) => document.getElementById(id);
+  const form = $('smartflowForm');
+  let step = 1, sending = false, chatSession = null, chatPoll = null;
+  const titles = ['Boas-vindas','Identificação','Motivo da solicitação','Detalhes','Revisão','Confirmação'];
+  const configured = () => Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey && /^https:\/\//.test(cfg.supabaseUrl));
+  const wa = $('whatsappLink'); if (wa && cfg.whatsappNumber) { const digits = String(cfg.whatsappNumber).replace(/\D/g, ''); if (digits.length >= 12) { wa.href = `https://wa.me/${digits}`; wa.classList.remove('is-hidden'); } }
+  const api = async (path, options = {}) => {
+    if (!configured()) throw new Error('Integração ainda não configurada.');
+    const response = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}${path}`, { ...options, headers: { apikey: cfg.supabaseAnonKey, 'Content-Type':'application/json', ...(options.headers || {}) } });
+    const raw = await response.text(); let data = null; try { data = raw ? JSON.parse(raw) : null; } catch { data = raw; }
+    if (!response.ok) throw new Error(data?.message || data?.error_description || `Falha na comunicação (${response.status}).`);
+    return data;
   };
-
-  const list = getSubmissions();
-  list.unshift(newSubmission);
-  saveSubmissions(list);
-  await pushToCloud(newSubmission);
-
-  document.getElementById("success-protocol").textContent = protocolId;
-  triageForm.classList.add("hidden");
-  triageSuccess.classList.remove("hidden");
-});
-
-function resetTriageForm() {
-  triageForm.reset();
-  triageSuccess.classList.add("hidden");
-  triageForm.classList.remove("hidden");
-}
-
-function openAdminGate() {
-  document.getElementById("admin-login-error").classList.add("hidden");
-  document.getElementById("admin-password").value = "";
-  document.getElementById("admin-login-modal").classList.remove("hidden");
-}
-
-function closeAdminGate() {
-  document.getElementById("admin-login-modal").classList.add("hidden");
-}
-
-document.getElementById("admin-login-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  if (document.getElementById("admin-password").value === CLICKSAUDE_CONFIG.adminPassword) {
-    closeAdminGate();
-    openAdminDashboard();
-  } else {
-    document.getElementById("admin-login-error").classList.remove("hidden");
-  }
-});
-
-function openAdminDashboard() {
-  document.getElementById("admin-dashboard").classList.remove("hidden");
-  renderAdminDashboard();
-}
-
-function closeAdminDashboard() {
-  document.getElementById("admin-dashboard").classList.add("hidden");
-}
-
-function setAdminFilter(filter) {
-  currentFilter = filter;
-  document.querySelectorAll(".filter-btn").forEach((btn) => {
-    btn.className = btn.dataset.filter === filter
-      ? "filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white"
-      : "filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600";
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function formData(){return {full_name:$('fullName').value.trim(),phone:$('phone').value.trim(),email:$('email').value.trim(),main_reason:$('mainReason').value,symptoms_summary:$('symptomsSummary').value.trim(),onset_time:$('onsetTime').value,preferred_period:$('preferredPeriod').value,lgpd_consent:$('lgpdConsent').checked};}
+  function saveDraft(){}
+  function restoreDraft(){}
+  function clearErrors(){document.querySelectorAll('.error-msg').forEach(x=>x.textContent='');$('formFeedback').textContent='';}
+  function error(id,msg){const el=document.querySelector(`.error-msg[data-for="${id}"]`);if(el)el.textContent=msg;}
+  function validate(n){clearErrors();const d=formData();let ok=true;if(n===2){if(d.full_name.length<3){error('fullName','Informe seu nome completo.');ok=false;}const digits=d.phone.replace(/\D/g,'');if(digits.length<10||digits.length>11){error('phone','Informe um telefone com DDD.');ok=false;}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){error('email','Informe um e-mail válido.');ok=false;}}
+    if(n===3){if(!d.main_reason){error('mainReason','Selecione o motivo.');ok=false;}if(d.symptoms_summary.length<6){error('symptomsSummary','Conte brevemente o que está acontecendo.');ok=false;}}
+    if(n===4){if(!d.onset_time){error('onsetTime','Selecione uma opção.');ok=false;}if(!d.lgpd_consent){error('lgpdConsent','É necessário confirmar o consentimento.');ok=false;}}return ok;}
+  function renderReview(){const d=formData();$('reviewSummary').innerHTML=`<div><strong>Nome:</strong> ${escapeHtml(d.full_name)}</div><div><strong>Contato:</strong> ${escapeHtml(d.phone)} · ${escapeHtml(d.email)}</div><div><strong>Motivo:</strong> ${escapeHtml(d.main_reason)}</div><div><strong>Relato:</strong> ${escapeHtml(d.symptoms_summary)}</div><div><strong>Início:</strong> ${escapeHtml(d.onset_time)}</div><div><strong>Contato preferencial:</strong> ${escapeHtml(d.preferred_period)}</div>`;}
+  function renderStep(n){step=n;document.querySelectorAll('.wizard-step').forEach(el=>el.classList.toggle('is-active',Number(el.dataset.step)===n));$('stepLabel').textContent=`Etapa ${n} de ${TOTAL_STEPS}`;$('stepTitleHeader').textContent=titles[n-1];$('progressBar').style.width=`${n/TOTAL_STEPS*100}%`;$('prevStepBtn').disabled=n===1||n===6||sending;$('nextStepBtn').classList.toggle('is-hidden',n>=5);$('submitLeadBtn').classList.toggle('is-hidden',n!==5);$('submitLeadBtn').disabled=sending;if(n===5)renderReview();}
+  $('nextStepBtn').addEventListener('click',()=>{saveDraft();if(validate(step)&&step<5)renderStep(step+1);});$('prevStepBtn').addEventListener('click',()=>{if(step>1&&step<6)renderStep(step-1);});form.addEventListener('input',saveDraft);
+  form.addEventListener('submit',async e=>{e.preventDefault();if(sending)return;for(const n of [2,3,4])if(!validate(n)){renderStep(n);return;}if(!configured()){$('formFeedback').textContent='O formulário está pronto, mas ainda falta conectar o Supabase. Nenhum dado foi enviado. Siga o guia SETUP.md para ativar o recebimento.';return;}
+    const d=formData();
+    sending=true;$('submitLeadBtn').textContent='Enviando...';$('submitLeadBtn').disabled=true;$('prevStepBtn').disabled=true;$('formFeedback').textContent='';
+    try{const row=await api('/rest/v1/rpc/submit_solicitacao',{method:'POST',body:JSON.stringify({p_full_name:d.full_name,p_phone:d.phone,p_email:d.email,p_main_reason:d.main_reason,p_symptoms_summary:d.symptoms_summary,p_onset_time:d.onset_time,p_preferred_period:d.preferred_period,p_lgpd_consent:d.lgpd_consent})});if(!row?.id)throw new Error('O banco não confirmou o protocolo.');$('confirmationBox').innerHTML=`<h3>Solicitação recebida!</h3><p><strong>Protocolo:</strong> ${escapeHtml(row.id)}</p><p>Recebemos suas informações. A equipe poderá entrar em contato para orientar os próximos passos. Isso ainda não confirma uma consulta nem garante emissão de atestado ou receita.</p>`;renderStep(6);}catch(err){$('formFeedback').textContent=`Não foi possível enviar. ${err.message} Confira sua conexão e tente novamente.`;}finally{sending=false;$('submitLeadBtn').textContent='Enviar solicitação';$('submitLeadBtn').disabled=false;$('prevStepBtn').disabled=step===1||step===6;}
   });
-  renderAdminDashboard();
-}
+  const video=$('atendenteVideo'), captions=$('toggleCaptionsBtn');if(video&&captions){const track=video.textTracks?.[0];if(track)track.mode='showing';captions.addEventListener('click',()=>{const t=video.textTracks?.[0];if(!t)return;t.mode=t.mode==='showing'?'hidden':'showing';captions.textContent=t.mode==='showing'?'Legendas: ativadas':'Legendas: desativadas';captions.setAttribute('aria-pressed',String(t.mode==='showing'));});video.addEventListener('error',()=>{const p=video.parentElement;if(!p.querySelector('.video-error')){const msg=document.createElement('p');msg.className='video-error';msg.style.cssText='color:white;padding:12px;text-align:center';msg.textContent='Não foi possível carregar o vídeo. Verifique se o arquivo assets/atendente-click-saude.mp4 foi publicado junto com o site.';p.append(msg);}});}
 
-function updateLeadStatus(id, newStatus) {
-  const list = getSubmissions().map((item) => {
-    if (item.id === id) item.status = newStatus;
-    return item;
-  });
-  saveSubmissions(list);
-  renderAdminDashboard();
-}
-
-function deleteLead(id) {
-  saveSubmissions(getSubmissions().filter((item) => item.id !== id));
-  renderAdminDashboard();
-}
-
-function clearAllLeads() {
-  if (confirm("Deseja limpar todo o histórico de triagens?")) {
-    saveSubmissions([]);
-    renderAdminDashboard();
+  // Chat: respostas automáticas informativas + encaminhamento para a equipe humana pelo painel.
+  const panel=$('chatPanel'), launcher=$('chatLauncher'), chatBody=$('chatMessages'), chatForm=$('chatForm'), chatInput=$('chatInput');
+  function addMessage(text,who='bot',time=new Date()){const el=document.createElement('div');el.className=`chat-msg ${who}`;el.textContent=text;chatBody.append(el);chatBody.scrollTop=chatBody.scrollHeight;}
+  function setChatOpen(open){panel.classList.toggle('open',open);panel.setAttribute('aria-hidden',String(!open));launcher.setAttribute('aria-expanded',String(open));if(open)chatInput.focus();}
+  function botReply(text){const t=text.toLowerCase();if(/emerg|urg.ncia|falta de ar|dor forte|desmai/.test(t))return 'Se você estiver em uma situação de urgência, procure imediatamente um pronto atendimento ou serviço de emergência. Este chat não é monitorado para emergências.';if(/atestad/.test(t))return 'O atestado é definido exclusivamente pelo profissional de saúde após avaliação. A ClickSaúde não garante emissão; o documento só é emitido quando houver justificativa clínica.';if(/receita|rem.dio|medic/.test(t))return 'A necessidade de receita e a possibilidade de prescrição dependem da avaliação do profissional e das regras aplicáveis ao medicamento.';if(/pessoa|humano|atendente|equipe/.test(t))return 'Certo. Vou sinalizar que você deseja falar com a equipe. Deixe sua mensagem e, se já preencheu a solicitação, informe seu nome para facilitar o retorno.';if(/preench|formul.rio|consulta|funciona|começar|iniciar/.test(t))return 'Para começar, clique em “Quero iniciar meu atendimento” e preencha as etapas. A equipe receberá a solicitação quando o sistema estiver conectado e poderá orientar os próximos passos.';return 'Obrigada pela mensagem! Sou a assistente virtual da ClickSaúde. Posso explicar como funciona a solicitação, informações sobre atestados e receitas, ou encaminhar sua mensagem à equipe.';}
+  async function ensureChat(){if(chatSession)return chatSession;try{const saved=JSON.parse(sessionStorage.getItem(CHAT_KEY)||'null');if(saved?.session_id&&saved?.session_token){chatSession=saved;return saved;}}catch{}if(!configured())throw new Error('O chat está em modo de demonstração até a configuração do banco.');const s=await api('/rest/v1/rpc/chat_start',{method:'POST',body:JSON.stringify({p_name:null,p_contact:null})});chatSession=s;sessionStorage.setItem(CHAT_KEY,JSON.stringify(s));return s;}
+  async function refreshChat(){if(!chatSession||!configured())return;try{const rows=await api('/rest/v1/rpc/chat_get_messages',{method:'POST',body:JSON.stringify({p_session_id:chatSession.session_id,p_session_token:chatSession.session_token})});const old=chatBody.dataset.lastId||'';const list=Array.isArray(rows)?rows:[];if(list.length&&list[list.length-1].id!==old){chatBody.innerHTML='';list.forEach(m=>addMessage(m.body,m.sender==='admin'?'agent':m.sender==='visitor'?'visitor':'bot',new Date(m.created_at)));chatBody.dataset.lastId=list[list.length-1].id;}}catch{}}
+  async function sendChat(text){const clean=text.trim();if(!clean)return;addMessage(clean,'visitor');chatInput.value='';let session;try{session=await ensureChat();await api('/rest/v1/rpc/chat_send',{method:'POST',body:JSON.stringify({p_session_id:session.session_id,p_session_token:session.session_token,p_message:clean})});if(/pessoa|humano|atendente|equipe/i.test(clean)){await api('/rest/v1/rpc/chat_request_human',{method:'POST',body:JSON.stringify({p_session_id:session.session_id,p_session_token:session.session_token})});$('chatStatus').textContent='Solicitação de atendimento humano encaminhada à equipe.';}}catch(err){$('chatStatus').textContent=err.message.includes('modo de demonstração')?'Chat demonstrativo: conecte o Supabase para salvar mensagens e receber atendimento humano.':'Mensagem não salva no servidor. Verifique a configuração e tente novamente.';}
+    const reply=botReply(clean);setTimeout(()=>addMessage(reply,'bot'),350);if(configured()&&chatSession){setTimeout(refreshChat,700);}
   }
-}
-
-function openWhatsAppX1(id) {
-  const item = getSubmissions().find((s) => s.id === id);
-  if (!item) return;
-
-  const phone = formatWhatsAppNumber(item.whatsapp);
-  const statusMsg = item.status === "approved"
-    ? `sua pré-avaliação foi *APROVADA* para teleconsulta com o *${CLICKSAUDE_CONFIG.doctorName}*`
-    : `recebemos sua pré-avaliação`;
-
-  const text = `Olá, *${item.name}*! Aqui é da equipe *${CLICKSAUDE_CONFIG.clinicName}*.
-
-Analisamos sua ficha (Protocolo *${item.id}* — ${item.need}, período estimado: ${item.daysNeeded}) e ${statusMsg}.
-
-Podemos iniciar seu atendimento agora?`;
-  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-}
-
-function renderAdminDashboard() {
-  const list = getSubmissions();
-
-  document.getElementById("stat-total").textContent = list.length;
-  document.getElementById("stat-pending").textContent = list.filter((i) => i.status === "pending").length;
-  document.getElementById("stat-approved").textContent = list.filter((i) => i.status === "approved").length;
-  document.getElementById("stat-rejected").textContent = list.filter((i) => i.status === "rejected").length;
-
-  const filtered = currentFilter === "all" ? list : list.filter((i) => i.status === currentFilter);
-  const container = document.getElementById("admin-leads-list");
-
-  if (filtered.length === 0) {
-    container.innerHTML = `
-      <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
-        <span class="material-symbols-outlined text-4xl text-slate-300">inbox</span>
-        <p class="font-display font-bold text-slate-700">Nenhuma solicitação encontrada</p>
-        <p class="text-xs text-slate-500">As fichas enviadas no formulário aparecem aqui na hora.</p>
-      </div>
-    `;
-    return;
-  }
-
-  const badges = {
-    pending: `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Pendente</span>`,
-    approved: `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Aprovado</span>`,
-    rejected: `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Recusado</span>`
-  };
-
-  container.innerHTML = filtered.map((item) => `
-    <article class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between gap-4">
-      <div class="space-y-3">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <span class="font-mono text-[11px] font-bold text-slate-400">${item.id} • ${item.createdAt}</span>
-            <h4 class="font-display font-extrabold text-lg text-slate-900">${item.name}</h4>
-            <p class="text-xs font-bold text-brand-green">${item.whatsapp} • ${item.age} anos • CPF: ${item.cpf}</p>
-          </div>
-          ${badges[item.status] || badges.pending}
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
-          <div>
-            <span class="text-slate-400 block text-[11px]">Solicitação</span>
-            <strong class="text-slate-800">${item.need}</strong>
-          </div>
-          <div>
-            <span class="text-slate-400 block text-[11px]">Sintomas / Repouso</span>
-            <strong class="text-slate-800">${item.duration} • ${item.daysNeeded}</strong>
-          </div>
-        </div>
-
-        <p class="text-xs sm:text-sm text-slate-700 bg-brand-bg p-3 rounded-xl border border-slate-200/60 leading-relaxed">${item.symptoms}</p>
-      </div>
-
-      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5">
-          <button type="button" onclick="updateLeadStatus('${item.id}', 'approved')" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-            <span class="material-symbols-outlined text-sm">check</span>
-            <span>Aprovar</span>
-          </button>
-          <button type="button" onclick="updateLeadStatus('${item.id}', 'rejected')" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">
-            <span class="material-symbols-outlined text-sm">close</span>
-            <span>Recusar</span>
-          </button>
-        </div>
-
-        <div class="flex items-center gap-1.5">
-          <button type="button" onclick="openWhatsAppX1('${item.id}')" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#10A879] hover:bg-[#087F5B] text-white text-xs font-bold shadow-sm">
-            <span class="material-symbols-outlined text-sm">chat</span>
-            <span>Chamar x1</span>
-          </button>
-          <button type="button" onclick="deleteLead('${item.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600">
-            <span class="material-symbols-outlined text-base">delete</span>
-          </button>
-        </div>
-      </div>
-    </article>
-  `).join("");
-}
-
-function seedDemoLeads() {
-  const list = getSubmissions();
-  list.unshift({
-    id: "CS-" + Math.floor(100000 + Math.random() * 900000),
-    createdAt: new Date().toLocaleString("pt-BR"),
-    name: "Rafael Oliveira (Teste)",
-    whatsapp: "(11) 98888-7766",
-    cpf: "321.654.987-00",
-    age: "31",
-    need: "Consulta + Atestado Médico",
-    duration: "Hoje (menos de 24h)",
-    daysNeeded: "1 dia (Hoje)",
-    symptoms: "Febre de 38.2°C desde a madrugada, dor no corpo e dor de garganta.",
-    status: "pending"
-  });
-  saveSubmissions(list);
-  renderAdminDashboard();
-}
-}
+  launcher.addEventListener('click',()=>setChatOpen(!panel.classList.contains('open')));$('chatClose').addEventListener('click',()=>setChatOpen(false));chatForm.addEventListener('submit',e=>{e.preventDefault();sendChat(chatInput.value);});document.querySelectorAll('[data-message]').forEach(b=>b.addEventListener('click',()=>sendChat(b.dataset.message)));
+  addMessage('Olá! Sou a assistente virtual da ClickSaúde. Posso explicar como funciona o atendimento ou encaminhar sua mensagem à equipe. Como posso ajudar?');
+  if(configured()){ensureChat().then(refreshChat).catch(()=>{});chatPoll=setInterval(refreshChat,6000);}else{$('chatStatus').textContent='Modo de demonstração. Configure o Supabase para salvar conversas e receber mensagens no painel.';}
+  restoreDraft();renderStep(1);
+})();
